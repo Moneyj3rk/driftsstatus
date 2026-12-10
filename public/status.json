@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T15:00:29.117Z",
+  "updatedAt": "2026-12-10T17:52:24.059Z",
   "sources": [
     {
       "id": "digdir",
@@ -54,44 +54,10 @@
       "category": "Kommune & Offentlig",
       "type": "betterstack",
       "url": "https://status.isy.no/",
-      "status": "maintenance",
-      "statusText": "Vedlikehold",
-      "incidents": [
-        {
-          "title": "Kritisk sikkerhetspatching",
-          "update": "På grunn av et kritisk sikkerhetshull oppdaget av Microsoft må vi umiddelbart ta ned flere av våre web-løsninger for hastepatching av dette. Nedetid på et par timer må påregnes.",
-          "updatedAt": "2026-12-10T07:35:00.000Z",
-          "url": "https://status.isy.no/",
-          "type": "maintenance"
-        }
-      ],
-      "components": [
-        {
-          "name": "ISY JobTech",
-          "status": "maintenance",
-          "statusText": "Planlagt vedlikehold"
-        },
-        {
-          "name": "gis.isy.no API",
-          "status": "maintenance",
-          "statusText": "Planlagt vedlikehold"
-        },
-        {
-          "name": "ISY Map",
-          "status": "maintenance",
-          "statusText": "Planlagt vedlikehold"
-        },
-        {
-          "name": "ISY Eiendom",
-          "status": "maintenance",
-          "statusText": "Planlagt vedlikehold"
-        },
-        {
-          "name": "ISY GIS Desktop",
-          "status": "maintenance",
-          "statusText": "Planlagt vedlikehold"
-        }
-      ]
+      "status": "ok",
+      "statusText": "Normal drift",
+      "incidents": [],
+      "components": []
     },
     {
       "id": "bankid",
