@@ -1,0 +1,14 @@
+{
+  "name": "driftsstatus-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Frittstående driftsstatus-dashboard for IT/brukerhjelp og infoskjerm",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check": "node src/run-node.js",
+    "start": "node src/serve-node.js"
+  }
+}

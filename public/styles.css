@@ -1,0 +1,1070 @@
+/* ==========================================================================
+   Driftsstatus-dashboard – Stramt mørkt skifertema
+   Ingen gradienter, ingen glød, ingen glassmorphism, ingen kort-i-kort.
+   Semantiske farger brukes utelukkende for status og alltid med ikon + tekst.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Tonede kjølige skifer-nøytraler */
+  --bg-canvas: #0d1117;
+  --bg-surface: #131922;
+  --bg-surface-hover: #18202c;
+  --bg-control: #0f141c;
+
+  /* 1px subtile kantlinjer */
+  --border-subtle: #222b38;
+  --border-strong: #324054;
+
+  /* Teksthierarki */
+  --text-primary: #e8edf5;
+  --text-secondary: #98a6b8;
+  --text-muted: #6f7f94;
+
+  /* Semantiske statusfarger (brukes kun til status) */
+  --status-ok: #3fb97a;
+  --status-ok-bg: rgba(63, 185, 122, 0.1);
+  --status-ok-border: rgba(63, 185, 122, 0.28);
+
+  --status-degraded: #e5a93c;
+  --status-degraded-bg: rgba(229, 169, 60, 0.11);
+  --status-degraded-border: rgba(229, 169, 60, 0.34);
+
+  --status-outage: #ef5b5b;
+  --status-outage-bg: rgba(239, 91, 91, 0.12);
+  --status-outage-border: rgba(239, 91, 91, 0.38);
+
+  --status-maintenance: #6ea8fe;
+  --status-maintenance-bg: rgba(110, 168, 254, 0.11);
+  --status-maintenance-border: rgba(110, 168, 254, 0.32);
+
+  --status-unknown: #9aa7b8;
+  --status-unknown-bg: rgba(154, 167, 184, 0.11);
+  --status-unknown-border: rgba(154, 167, 184, 0.3);
+
+  /* Typografi */
+  --font-sans: 'IBM Plex Sans', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* Layout */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --space-page: clamp(16px, 2.5vw, 32px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--status-maintenance);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Hovedramme
+   ========================================================================== */
+
+.app-shell {
+  width: 100%;
+  max-width: 1520px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: var(--space-page);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  flex: 1 0 auto;
+}
+
+/* ==========================================================================
+   Topplinje
+   ========================================================================== */
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 16px 20px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.topbar-main {
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.overall-status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.overall-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-control);
+  color: var(--text-secondary);
+}
+
+.overall-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.overall-status[data-status='ok'] .overall-icon {
+  color: var(--status-ok);
+  background-color: var(--status-ok-bg);
+  border-color: var(--status-ok-border);
+}
+
+.overall-status[data-status='degraded'] .overall-icon {
+  color: var(--status-degraded);
+  background-color: var(--status-degraded-bg);
+  border-color: var(--status-degraded-border);
+}
+
+.overall-status[data-status='outage'] .overall-icon {
+  color: var(--status-outage);
+  background-color: var(--status-outage-bg);
+  border-color: var(--status-outage-border);
+}
+
+.overall-status[data-status='maintenance'] .overall-icon {
+  color: var(--status-maintenance);
+  background-color: var(--status-maintenance-bg);
+  border-color: var(--status-maintenance-border);
+}
+
+.overall-status[data-status='unknown'] .overall-icon {
+  color: var(--status-unknown);
+  background-color: var(--status-unknown-bg);
+  border-color: var(--status-unknown-border);
+}
+
+.overall-copy {
+  min-width: 0;
+}
+
+.overall-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.summary-counters {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.counter-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.counter-item strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.counter-item[data-emphasis='degraded'] strong {
+  color: var(--status-degraded);
+}
+
+.counter-item[data-emphasis='outage'] strong {
+  color: var(--status-outage);
+}
+
+.counter-item[data-emphasis='maintenance'] strong {
+  color: var(--status-maintenance);
+}
+
+.counter-sep {
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.topbar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+.tv-clock {
+  display: none;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.freshness {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-control);
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.freshness-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+.freshness-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.freshness[data-state='stale'] {
+  color: var(--status-degraded);
+  background-color: var(--status-degraded-bg);
+  border-color: var(--status-degraded-border);
+}
+
+.freshness[data-state='stale'] .freshness-icon {
+  color: var(--status-degraded);
+}
+
+.freshness[data-state='error'] {
+  color: var(--status-outage);
+  background-color: var(--status-outage-bg);
+  border-color: var(--status-outage-border);
+}
+
+.freshness[data-state='error'] .freshness-icon {
+  color: var(--status-outage);
+}
+
+.topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-btn,
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-control);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.action-btn:hover,
+.action-link:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.action-btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+/* ==========================================================================
+   Seksjonsoverskrifter
+   ========================================================================== */
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.section-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Avvikssone (vises kun ved aktive feil / vedlikehold)
+   ========================================================================== */
+
+.incidents-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.incidents-section[hidden] {
+  display: none;
+}
+
+.incidents-list {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.incident-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 20px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.incident-row:last-child {
+  border-bottom: none;
+}
+
+.incident-row[data-status='outage'] {
+  background-color: rgba(239, 91, 91, 0.05);
+}
+
+.incident-row[data-status='degraded'] {
+  background-color: rgba(229, 169, 60, 0.045);
+}
+
+.incident-row[data-status='maintenance'] {
+  background-color: rgba(110, 168, 254, 0.04);
+}
+
+.incident-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.incident-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.incident-source {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.incident-category {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.incident-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.incident-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+
+.incident-link:hover {
+  text-decoration-color: var(--text-primary);
+}
+
+.incident-link svg {
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.incident-update {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  max-width: 92ch;
+}
+
+.affected-components {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 2px;
+}
+
+.component-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-control);
+  font-size: 0.8rem;
+  color: var(--text-primary);
+}
+
+.component-tag-status {
+  color: var(--text-secondary);
+}
+
+.component-tag[data-status='outage'] .component-tag-status {
+  color: var(--status-outage);
+}
+
+.component-tag[data-status='degraded'] .component-tag-status {
+  color: var(--status-degraded);
+}
+
+.component-tag[data-status='maintenance'] .component-tag-status {
+  color: var(--status-maintenance);
+}
+
+.incident-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.incident-time {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Statusetiketter (ikon + norsk tekst, aldri farge alene)
+   ========================================================================== */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.status-badge svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.status-badge[data-status='ok'] {
+  color: var(--status-ok);
+  background-color: var(--status-ok-bg);
+  border-color: var(--status-ok-border);
+}
+
+.status-badge[data-status='degraded'] {
+  color: var(--status-degraded);
+  background-color: var(--status-degraded-bg);
+  border-color: var(--status-degraded-border);
+}
+
+.status-badge[data-status='outage'] {
+  color: var(--status-outage);
+  background-color: var(--status-outage-bg);
+  border-color: var(--status-outage-border);
+}
+
+.status-badge[data-status='maintenance'] {
+  color: var(--status-maintenance);
+  background-color: var(--status-maintenance-bg);
+  border-color: var(--status-maintenance-border);
+}
+
+.status-badge[data-status='unknown'] {
+  color: var(--status-unknown);
+  background-color: var(--status-unknown-bg);
+  border-color: var(--status-unknown-border);
+}
+
+/* ==========================================================================
+   Tjenesteoversikt og filterlinje
+   ========================================================================== */
+
+.services-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.services-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  background-color: var(--bg-control);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.seg-btn {
+  padding: 5px 11px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.seg-btn:hover {
+  color: var(--text-primary);
+}
+
+.seg-btn.is-active {
+  background-color: var(--bg-surface-hover);
+  color: var(--text-primary);
+}
+
+.category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.category-filters[hidden] {
+  display: none;
+}
+
+.cat-btn {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-control);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.cat-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.cat-btn.is-active {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.search-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 10px;
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 210px;
+  padding: 6px 10px 6px 30px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-control);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+.search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-input:focus {
+  border-color: var(--border-strong);
+  outline: none;
+}
+
+/* Skalerbart rutenett for 1 til 30+ tjenester */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 10px;
+}
+
+.services-grid[data-density='sparse'] {
+  grid-template-columns: repeat(auto-fill, minmax(340px, 460px));
+}
+
+.services-grid[data-density='compact'] {
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 8px;
+}
+
+.service-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 16px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  min-height: 62px;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.service-item:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+}
+
+.service-item[data-status='outage'] {
+  border-color: var(--status-outage-border);
+}
+
+.service-item[data-status='degraded'] {
+  border-color: var(--status-degraded-border);
+}
+
+.service-item[data-status='maintenance'] {
+  border-color: var(--status-maintenance-border);
+}
+
+.service-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.service-name {
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.service-meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.service-meta.has-alert {
+  color: var(--text-secondary);
+}
+
+.empty-state {
+  margin: 0;
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+/* ==========================================================================
+   Hurtiglenker (lokale kart og lukkede portaler – kun PC-visning)
+   ========================================================================== */
+
+.quicklinks-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.quicklinks-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quicklink-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 500;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.quicklink-item:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.quicklink-icon {
+  width: 13px;
+  height: 13px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: color 120ms ease;
+}
+
+.quicklink-item:hover .quicklink-icon {
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Bunntekst
+   ========================================================================== */
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Infoskjerm-modus (?tv=1) – 1920x1080 lesbar på 3–4 meters avstand uten scroll
+   ========================================================================== */
+
+html[data-tv='1'],
+html[data-tv='1'] body {
+  height: 100vh;
+  overflow: hidden;
+  font-size: 19px;
+}
+
+html[data-tv='1'] .app-shell {
+  max-width: none;
+  height: 100vh;
+  padding: 28px 36px;
+  gap: 24px;
+  overflow: hidden;
+}
+
+html[data-tv='1'] .main-content {
+  gap: 24px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+html[data-tv='1'] .topbar {
+  padding: 20px 26px;
+}
+
+html[data-tv='1'] .overall-icon {
+  width: 48px;
+  height: 48px;
+}
+
+html[data-tv='1'] .overall-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+html[data-tv='1'] .overall-title {
+  font-size: 1.75rem;
+}
+
+html[data-tv='1'] .summary-counters {
+  font-size: 1.05rem;
+  margin-top: 6px;
+}
+
+html[data-tv='1'] .tv-clock {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-control);
+  font-size: 1.15rem;
+}
+
+html[data-tv='1'] .freshness {
+  padding: 8px 14px;
+  font-size: 1rem;
+}
+
+html[data-tv='1'] .freshness-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+html[data-tv='1'] .topbar-actions,
+html[data-tv='1'] .controls,
+html[data-tv='1'] .quicklinks-section,
+html[data-tv='1'] .footer {
+  display: none !important;
+}
+
+html[data-tv='1'] .section-title {
+  font-size: 0.92rem;
+}
+
+html[data-tv='1'] .section-count {
+  font-size: 0.88rem;
+  padding: 2px 9px;
+}
+
+html[data-tv='1'] .incident-row {
+  padding: 16px 22px;
+}
+
+html[data-tv='1'] .incident-title {
+  font-size: 1.15rem;
+}
+
+html[data-tv='1'] .incident-update {
+  font-size: 0.98rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+html[data-tv='1'] .services-section {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+html[data-tv='1'] .services-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+html[data-tv='1'] .services-grid[data-density='sparse'] {
+  grid-template-columns: repeat(auto-fit, minmax(460px, 680px));
+}
+
+html[data-tv='1'] .services-grid[data-density='dense'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+html[data-tv='1'] .services-grid[data-density='compact'] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+html[data-tv='1'] .service-item {
+  padding: 16px 20px;
+  min-height: 82px;
+}
+
+html[data-tv='1'] .services-grid[data-density='compact'] .service-item {
+  padding: 11px 14px;
+  min-height: 64px;
+}
+
+html[data-tv='1'] .service-name {
+  font-size: 1.12rem;
+}
+
+html[data-tv='1'] .services-grid[data-density='compact'] .service-name {
+  font-size: 0.96rem;
+}
+
+html[data-tv='1'] .service-meta {
+  font-size: 0.88rem;
+}
+
+html[data-tv='1'] .status-badge {
+  padding: 6px 12px;
+  font-size: 0.92rem;
+}
+
+html[data-tv='1'] .services-grid[data-density='compact'] .status-badge {
+  padding: 4px 9px;
+  font-size: 0.82rem;
+}
+
+html[data-tv='1'] .status-badge svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* ==========================================================================
+   Responsiv tilpasning (smalere skjermer på arbeids-PC)
+   ========================================================================== */
+
+@media (max-width: 720px) {
+  .topbar {
+    padding: 14px 16px;
+  }
+
+  .incident-row {
+    grid-template-columns: 1fr;
+    padding: 14px 16px;
+  }
+
+  .incident-aside {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .search-input {
+    width: 100%;
+  }
+
+  .search-wrap {
+    flex: 1 1 180px;
+  }
+}
+
+/* ==========================================================================
+   Respekt for redusert bevegelse
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

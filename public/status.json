@@ -1,0 +1,199 @@
+{
+  "updatedAt": "2026-12-10T15:00:29.117Z",
+  "sources": [
+    {
+      "id": "digdir",
+      "name": "Digdir (Fellesløsninger)",
+      "category": "Kommune & Offentlig",
+      "type": "statuspage",
+      "url": "https://status.digdir.no/",
+      "status": "maintenance",
+      "statusText": "Vedlikehold",
+      "incidents": [
+        {
+          "title": "Altinn Studio - vedlikehold av Altinn apper i produksjonsmiljø",
+          "update": "Pågår: Scheduled maintenance is currently in progress. We will provide updates as necessary.",
+          "updatedAt": "2026-12-10T08:00:07.951+01:00",
+          "url": "https://stspg.io/rx109vhgw02s",
+          "type": "maintenance"
+        }
+      ],
+      "components": [
+        {
+          "name": "Autorisasjon - tilgangskontroll",
+          "status": "maintenance",
+          "statusText": "Planlagt vedlikehold"
+        }
+      ]
+    },
+    {
+      "id": "ks-fiks",
+      "name": "KS Fiks-plattformen",
+      "category": "Kommune & Offentlig",
+      "type": "statuspage",
+      "url": "https://status.fiks.ks.no/",
+      "status": "ok",
+      "statusText": "Normal drift",
+      "incidents": [],
+      "components": []
+    },
+    {
+      "id": "visma",
+      "name": "Visma (Flyt, Enterprise & Cloud)",
+      "category": "Kommune & Offentlig",
+      "type": "statuspage",
+      "url": "https://status.visma.com/",
+      "status": "ok",
+      "statusText": "Normal drift",
+      "incidents": [],
+      "components": []
+    },
+    {
+      "id": "isy",
+      "name": "ISY (Norconsult Digital)",
+      "category": "Kommune & Offentlig",
+      "type": "betterstack",
+      "url": "https://status.isy.no/",
+      "status": "maintenance",
+      "statusText": "Vedlikehold",
+      "incidents": [
+        {
+          "title": "Kritisk sikkerhetspatching",
+          "update": "På grunn av et kritisk sikkerhetshull oppdaget av Microsoft må vi umiddelbart ta ned flere av våre web-løsninger for hastepatching av dette. Nedetid på et par timer må påregnes.",
+          "updatedAt": "2026-12-10T07:35:00.000Z",
+          "url": "https://status.isy.no/",
+          "type": "maintenance"
+        }
+      ],
+      "components": [
+        {
+          "name": "ISY JobTech",
+          "status": "maintenance",
+          "statusText": "Planlagt vedlikehold"
+        },
+        {
+          "name": "gis.isy.no API",
+          "status": "maintenance",
+          "statusText": "Planlagt vedlikehold"
+        },
+        {
+          "name": "ISY Map",
+          "status": "maintenance",
+          "statusText": "Planlagt vedlikehold"
+        },
+        {
+          "name": "ISY Eiendom",
+          "status": "maintenance",
+          "statusText": "Planlagt vedlikehold"
+        },
+        {
+          "name": "ISY GIS Desktop",
+          "status": "maintenance",
+          "statusText": "Planlagt vedlikehold"
+        }
+      ]
+    },
+    {
+      "id": "bankid",
+      "name": "BankID",
+      "category": "Identitet & Helse",
+      "type": "statuspage",
+      "url": "https://status.bankid.no/",
+      "status": "ok",
+      "statusText": "Normal drift",
+      "incidents": [],
+      "components": []
+    },
+    {
+      "id": "sikt-feide",
+      "name": "Sikt / Feide",
+      "category": "Identitet & Helse",
+      "type": "rss",
+      "url": "https://www.sikt.no/driftsmeldinger",
+      "status": "ok",
+      "statusText": "Normal drift",
+      "incidents": [],
+      "components": []
+    },
+    {
+      "id": "nhn",
+      "name": "Norsk helsenett (NHN)",
+      "category": "Identitet & Helse",
+      "type": "statuspage",
+      "url": "https://status.nhn.no/",
+      "status": "outage",
+      "statusText": "Driftsavbrudd",
+      "incidents": [
+        {
+          "title": "Medusa - Redusert funksjonalitet",
+          "update": "Årsak identifisert: Sikringstiltak som ble innført på fredag fikk dessverre utilsiktede konsekvenser, som medførte at tjenesten ble utilgjengelig for mange brukere. Vi jobber kontinuerlig for å tilpasse sikringstiltak for å ivareta krav til sikkerhet og tilgjengelighet av tjenesten. Inntil en programvareoppdatering fr…",
+          "updatedAt": "2026-11-16T14:07:49.403+01:00",
+          "url": "https://stspg.io/n1b9txzq04hk",
+          "type": "incident"
+        }
+      ],
+      "components": [
+        {
+          "name": "Sentral Forskrivingsmodul (SFM)",
+          "status": "degraded",
+          "statusText": "Delvis driftsforstyrrelse"
+        }
+      ]
+    },
+    {
+      "id": "helseplattformen-nhn",
+      "name": "Helseplattformen (via NHN)",
+      "category": "Identitet & Helse",
+      "type": "statuspage",
+      "url": "https://status.nhn.no/",
+      "status": "ok",
+      "statusText": "Normal drift",
+      "incidents": [],
+      "components": []
+    },
+    {
+      "id": "azure",
+      "name": "Microsoft Azure",
+      "category": "Sky & Samhandling",
+      "type": "rss",
+      "url": "https://azure.status.microsoft/en-us/status",
+      "status": "ok",
+      "statusText": "Normal drift",
+      "incidents": [],
+      "components": []
+    },
+    {
+      "id": "m365-admin",
+      "name": "Microsoft 365 (Admin)",
+      "category": "Sky & Samhandling",
+      "type": "rss",
+      "url": "https://status.cloud.microsoft/",
+      "status": "ok",
+      "statusText": "Normal drift",
+      "incidents": [],
+      "components": []
+    },
+    {
+      "id": "google-workspace",
+      "name": "Google Workspace",
+      "category": "Sky & Samhandling",
+      "type": "google-incidents",
+      "url": "https://www.google.com/appsstatus/dashboard/",
+      "status": "ok",
+      "statusText": "Normal drift",
+      "incidents": [],
+      "components": []
+    },
+    {
+      "id": "google-cloud",
+      "name": "Google Cloud",
+      "category": "Sky & Samhandling",
+      "type": "google-incidents",
+      "url": "https://status.cloud.google.com/",
+      "status": "ok",
+      "statusText": "Normal drift",
+      "incidents": [],
+      "components": []
+    }
+  ]
+}
