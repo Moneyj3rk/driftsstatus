@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-11T08:43:43.905Z",
+  "updatedAt": "2026-12-11T08:59:04.272Z",
   "sources": [
     {
       "id": "digdir",
-      "name": "Digdir (Fellesløsninger)",
-      "category": "Kommune & Offentlig",
+      "name": "Digdir",
+      "category": "Offentlig",
       "type": "statuspage",
       "url": "https://status.digdir.no/",
       "status": "maintenance",
@@ -29,7 +29,7 @@
     {
       "id": "ks-fiks",
       "name": "KS Fiks-plattformen",
-      "category": "Kommune & Offentlig",
+      "category": "Offentlig",
       "type": "statuspage",
       "url": "https://status.fiks.ks.no/",
       "status": "ok",
@@ -39,8 +39,8 @@
     },
     {
       "id": "skatteetaten",
-      "name": "Skatteetaten / Folkeregisteret",
-      "category": "Kommune & Offentlig",
+      "name": "Skatteetaten",
+      "category": "Offentlig",
       "type": "statuspage",
       "url": "https://status.skatteetaten.no/",
       "status": "ok",
@@ -51,7 +51,7 @@
     {
       "id": "kartverket",
       "name": "Kartverket",
-      "category": "Kommune & Offentlig",
+      "category": "Offentlig",
       "type": "instatus",
       "url": "https://status.kartverket.no/",
       "status": "maintenance",
@@ -70,7 +70,7 @@
     {
       "id": "digipost",
       "name": "Digipost",
-      "category": "Kommune & Offentlig",
+      "category": "Offentlig",
       "type": "statuspage",
       "url": "https://status.digipost.no/",
       "status": "ok",
@@ -80,8 +80,8 @@
     },
     {
       "id": "visma",
-      "name": "Visma (Flyt, Enterprise & Cloud)",
-      "category": "Kommune & Offentlig",
+      "name": "Visma",
+      "category": "Offentlig",
       "type": "statuspage",
       "url": "https://status.visma.com/",
       "status": "ok",
@@ -91,8 +91,8 @@
     },
     {
       "id": "isy",
-      "name": "ISY (Norconsult Digital)",
-      "category": "Kommune & Offentlig",
+      "name": "ISY",
+      "category": "Offentlig",
       "type": "betterstack",
       "url": "https://status.isy.no/",
       "status": "ok",
@@ -103,7 +103,7 @@
     {
       "id": "bankid",
       "name": "BankID",
-      "category": "Identitet & Helse",
+      "category": "Helse & ID",
       "type": "statuspage",
       "url": "https://status.bankid.no/",
       "status": "ok",
@@ -113,8 +113,8 @@
     },
     {
       "id": "nhn",
-      "name": "Norsk helsenett (NHN)",
-      "category": "Identitet & Helse",
+      "name": "Norsk helsenett",
+      "category": "Helse & ID",
       "type": "statuspage",
       "url": "https://status.nhn.no/",
       "status": "outage",
@@ -138,8 +138,8 @@
     },
     {
       "id": "helseplattformen-nhn",
-      "name": "Helseplattformen (via NHN)",
-      "category": "Identitet & Helse",
+      "name": "Helseplattformen",
+      "category": "Helse & ID",
       "type": "statuspage",
       "url": "https://status.nhn.no/",
       "status": "ok",
@@ -150,7 +150,7 @@
     {
       "id": "sikt-feide",
       "name": "Sikt / Feide",
-      "category": "Skole & Oppvekst",
+      "category": "Skole",
       "type": "rss",
       "url": "https://www.sikt.no/driftsmeldinger",
       "status": "ok",
@@ -161,7 +161,7 @@
     {
       "id": "itslearning",
       "name": "itslearning",
-      "category": "Skole & Oppvekst",
+      "category": "Skole",
       "type": "statuspage",
       "url": "https://status.itslearning.com/",
       "status": "ok",
@@ -170,20 +170,9 @@
       "components": []
     },
     {
-      "id": "apple-mdm",
-      "name": "Apple (School / Business Manager & MDM)",
-      "category": "Skole & Oppvekst",
-      "type": "apple-status",
-      "url": "https://www.apple.com/support/systemstatus/",
-      "status": "ok",
-      "statusText": "Normal drift",
-      "incidents": [],
-      "components": []
-    },
-    {
       "id": "azure",
       "name": "Microsoft Azure",
-      "category": "Sky & Samhandling",
+      "category": "Sky",
       "type": "rss",
       "url": "https://azure.status.microsoft/en-us/status",
       "status": "ok",
@@ -193,8 +182,8 @@
     },
     {
       "id": "m365-admin",
-      "name": "Microsoft 365 (Admin)",
-      "category": "Sky & Samhandling",
+      "name": "Microsoft 365",
+      "category": "Sky",
       "type": "rss",
       "url": "https://status.cloud.microsoft/",
       "status": "ok",
@@ -205,7 +194,7 @@
     {
       "id": "google-workspace",
       "name": "Google Workspace",
-      "category": "Sky & Samhandling",
+      "category": "Sky",
       "type": "google-incidents",
       "url": "https://www.google.com/appsstatus/dashboard/",
       "status": "ok",
@@ -216,7 +205,7 @@
     {
       "id": "google-cloud",
       "name": "Google Cloud",
-      "category": "Sky & Samhandling",
+      "category": "Sky",
       "type": "google-incidents",
       "url": "https://status.cloud.google.com/",
       "status": "ok",

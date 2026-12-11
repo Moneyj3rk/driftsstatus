@@ -197,7 +197,7 @@ function renderTopbar() {
     headline = 'Ingen kilder konfigurert';
   } else if (counts.outage > 0) {
     overall = 'outage';
-    headline = issueCount === 1 ? '1 aktivt driftsavvik' : `${issueCount} aktive driftsavvik`;
+    headline = issueCount === 1 ? '1 driftsavvik' : `${issueCount} driftsavvik`;
   } else if (counts.degraded > 0) {
     overall = 'degraded';
     headline = issueCount === 1 ? '1 aktivt avvik' : `${issueCount} aktive avvik`;
@@ -206,26 +206,21 @@ function renderTopbar() {
     headline = counts.unknown === 1 ? '1 kilde utilgjengelig' : `${counts.unknown} kilder utilgjengelige`;
   } else if (counts.maintenance > 0) {
     overall = 'maintenance';
-    headline = counts.maintenance === 1 ? 'Planlagt vedlikehold pågår' : `${counts.maintenance} tjenester har vedlikehold`;
+    headline = counts.maintenance === 1 ? 'Vedlikehold pågår' : `${counts.maintenance} i vedlikehold`;
   }
 
   dom.overallStatus.dataset.status = overall;
   dom.overallIcon.replaceChildren(createStatusSvg(overall));
   dom.overallTitle.textContent = headline;
 
-  // Kompakt tellersammendrag (f.eks. 12 OK · 1 Redusert · 0 Nede)
+  // Vis kun tellere som er > 0 for å holde topplinjen ryddig
   const parts = [
     { label: 'OK', value: counts.ok, emphasis: 'none' },
-    { label: 'Redusert', value: counts.degraded, emphasis: counts.degraded > 0 ? 'degraded' : 'none' },
-    { label: 'Nede', value: counts.outage, emphasis: counts.outage > 0 ? 'outage' : 'none' },
-  ];
-
-  if (counts.maintenance > 0) {
-    parts.push({ label: 'Vedlikehold', value: counts.maintenance, emphasis: 'maintenance' });
-  }
-  if (counts.unknown > 0) {
-    parts.push({ label: 'Ukjent', value: counts.unknown, emphasis: 'degraded' });
-  }
+    { label: 'Redusert', value: counts.degraded, emphasis: 'degraded' },
+    { label: 'Nede', value: counts.outage, emphasis: 'outage' },
+    { label: 'Vedlikehold', value: counts.maintenance, emphasis: 'maintenance' },
+    { label: 'Ukjent', value: counts.unknown, emphasis: 'degraded' },
+  ].filter((part) => part.value > 0);
 
   const frag = document.createDocumentFragment();
   parts.forEach((part, index) => {
@@ -258,8 +253,8 @@ function renderTopbar() {
   if (dom.filterIssuesBtn) {
     const totalAttention = issueCount + counts.maintenance;
     dom.filterIssuesBtn.textContent = totalAttention > 0
-      ? `Kun avvik (${totalAttention})`
-      : 'Kun avvik';
+      ? `Avvik (${totalAttention})`
+      : 'Avvik';
   }
 }
 
@@ -271,7 +266,7 @@ function renderFreshness() {
   if (state.lastFetchError) {
     dom.freshness.dataset.state = 'error';
     dom.freshnessIcon.replaceChildren(createStatusSvg('outage'));
-    const fallbackTime = hasValidTime ? ` (sist ${formatClock(updatedMs)})` : '';
+    const fallbackTime = hasValidTime ? ` (${formatClock(updatedMs)})` : '';
     dom.freshnessText.textContent = `Hentefeil${fallbackTime}`;
     return;
   }
@@ -279,26 +274,25 @@ function renderFreshness() {
   if (!hasValidTime) {
     dom.freshness.dataset.state = 'stale';
     dom.freshnessIcon.replaceChildren(createClockSvg());
-    dom.freshnessText.textContent = 'Venter på data…';
+    dom.freshnessText.textContent = 'Venter…';
     return;
   }
 
   const ageMinutes = Math.max(0, Math.floor((Date.now() - updatedMs) / 60_000));
   const clockStr = formatClock(updatedMs);
-  const relStr = ageMinutes < 1 ? 'nå' : `${ageMinutes} min siden`;
 
   if (ageMinutes >= STALE_ERROR_MINUTES) {
     dom.freshness.dataset.state = 'error';
     dom.freshnessIcon.replaceChildren(createStatusSvg('outage'));
-    dom.freshnessText.textContent = `Utdatert · ${clockStr} (${relStr})`;
+    dom.freshnessText.textContent = `Utdatert · ${clockStr} (${ageMinutes}m)`;
   } else if (ageMinutes >= STALE_WARN_MINUTES) {
     dom.freshness.dataset.state = 'stale';
     dom.freshnessIcon.replaceChildren(createStatusSvg('degraded'));
-    dom.freshnessText.textContent = `Sist oppdatert ${clockStr} (${relStr})`;
+    dom.freshnessText.textContent = `Oppdatert ${clockStr} (${ageMinutes}m)`;
   } else {
     dom.freshness.dataset.state = 'ok';
     dom.freshnessIcon.replaceChildren(createClockSvg());
-    dom.freshnessText.textContent = `Sist oppdatert ${clockStr} (${relStr})`;
+    dom.freshnessText.textContent = `Oppdatert ${clockStr}`;
   }
 }
 
@@ -367,8 +361,8 @@ function renderIncidents() {
     row.setAttribute('role', 'listitem');
     row.dataset.status = alert.status;
 
-    const body = document.createElement('div');
-    body.className = 'incident-body';
+    const top = document.createElement('div');
+    top.className = 'incident-top';
 
     const head = document.createElement('div');
     head.className = 'incident-head';
@@ -385,6 +379,19 @@ function renderIncidents() {
       head.appendChild(cat);
     }
 
+    const aside = document.createElement('div');
+    aside.className = 'incident-aside';
+    if (alert.updatedAt) {
+      const timeEl = document.createElement('time');
+      timeEl.className = 'incident-time';
+      timeEl.dateTime = alert.updatedAt;
+      timeEl.textContent = formatDateTime(alert.updatedAt);
+      aside.appendChild(timeEl);
+    }
+    aside.appendChild(createStatusBadge(alert.status, alert.statusText));
+
+    top.append(head, aside);
+
     const titleEl = document.createElement('h3');
     titleEl.className = 'incident-title';
     if (alert.url) {
@@ -400,19 +407,19 @@ function renderIncidents() {
       titleEl.textContent = alert.title;
     }
 
-    body.append(head, titleEl);
+    row.append(top, titleEl);
 
     if (alert.update) {
       const p = document.createElement('p');
       p.className = 'incident-update';
       p.textContent = alert.update;
-      body.appendChild(p);
+      row.appendChild(p);
     }
 
     if (alert.components.length > 0) {
       const compWrap = document.createElement('div');
       compWrap.className = 'affected-components';
-      const maxTags = IS_TV_MODE ? 6 : 16;
+      const maxTags = IS_TV_MODE ? 4 : 8;
 
       for (const comp of alert.components.slice(0, maxTags)) {
         const tag = document.createElement('span');
@@ -437,22 +444,9 @@ function renderIncidents() {
         compWrap.appendChild(more);
       }
 
-      body.appendChild(compWrap);
+      row.appendChild(compWrap);
     }
 
-    const aside = document.createElement('div');
-    aside.className = 'incident-aside';
-    aside.appendChild(createStatusBadge(alert.status, alert.statusText));
-
-    if (alert.updatedAt) {
-      const timeEl = document.createElement('time');
-      timeEl.className = 'incident-time';
-      timeEl.dateTime = alert.updatedAt;
-      timeEl.textContent = formatDateTime(alert.updatedAt);
-      aside.appendChild(timeEl);
-    }
-
-    row.append(body, aside);
     frag.appendChild(row);
   }
 
@@ -567,41 +561,20 @@ function renderServices() {
     name.textContent = source.name;
     info.appendChild(name);
 
-    const metaParts = [];
     if (source.category) {
-      metaParts.push(source.category);
-    }
-
-    const incidentCount = Array.isArray(source.incidents) ? source.incidents.length : 0;
-    const compCount = Array.isArray(source.components) ? source.components.length : 0;
-    let hasAlertMeta = false;
-
-    if (incidentCount > 0) {
-      metaParts.push(`${incidentCount} ${incidentCount === 1 ? 'aktiv melding' : 'aktive meldinger'}`);
-      hasAlertMeta = true;
-    }
-    if (compCount > 0) {
-      metaParts.push(`${compCount} ${compCount === 1 ? 'berørt komponent' : 'berørte komponenter'}`);
-      hasAlertMeta = true;
-    }
-    if (source.status === 'unknown' && source.error) {
-      metaParts.push(source.error);
-      hasAlertMeta = true;
-    }
-
-    if (metaParts.length > 0) {
       const meta = document.createElement('span');
-      meta.className = hasAlertMeta ? 'service-meta has-alert' : 'service-meta';
-      meta.textContent = metaParts.join(' · ');
+      meta.className = 'service-meta';
+      meta.textContent = source.category;
       info.appendChild(meta);
     }
 
-    const badge = createStatusBadge(
-      source.status || 'unknown',
-      source.statusText || STATUS_LABELS[source.status] || STATUS_LABELS.unknown
-    );
+    const statusKey = source.status || 'unknown';
+    const statusLabel = source.statusText || STATUS_LABELS[statusKey] || STATUS_LABELS.unknown;
+    const statusEl = statusKey === 'ok'
+      ? createOkIndicator(statusLabel)
+      : createStatusBadge(statusKey, statusLabel);
 
-    el.append(info, badge);
+    el.append(info, statusEl);
     frag.appendChild(el);
   }
 
@@ -615,6 +588,21 @@ function sortSources(sources) {
     if (rankA !== rankB) return rankA - rankB;
     return String(a.name || '').localeCompare(String(b.name || ''), 'nb');
   });
+}
+
+function createOkIndicator(label) {
+  const el = document.createElement('span');
+  el.className = 'status-ok';
+
+  const dot = document.createElement('span');
+  dot.className = 'status-ok-dot';
+  dot.setAttribute('aria-hidden', 'true');
+
+  const text = document.createElement('span');
+  text.textContent = label;
+
+  el.append(dot, text);
+  return el;
 }
 
 function createStatusBadge(status, label) {

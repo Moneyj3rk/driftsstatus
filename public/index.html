@@ -21,10 +21,9 @@
       <div class="topbar-main">
         <div class="overall-status" id="overall-status" data-status="unknown" aria-live="polite">
           <span class="overall-icon" id="overall-icon" aria-hidden="true"></span>
-          <div class="overall-copy">
-            <h1 class="overall-title" id="overall-title">Laster driftsstatus…</h1>
-            <p class="summary-counters" id="summary-counters" aria-label="Antall tjenester per status">—</p>
-          </div>
+          <h1 class="overall-title" id="overall-title">Laster driftsstatus…</h1>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <p class="summary-counters" id="summary-counters" aria-label="Antall tjenester per status">—</p>
         </div>
       </div>
 
@@ -32,7 +31,7 @@
         <div class="tv-clock" id="tv-clock" aria-hidden="true"></div>
         <div class="freshness" id="freshness" data-state="ok" aria-live="polite">
           <span class="freshness-icon" id="freshness-icon" aria-hidden="true"></span>
-          <span class="freshness-text" id="freshness-text">Henter data…</span>
+          <span class="freshness-text" id="freshness-text">Henter…</span>
         </div>
         <div class="topbar-actions">
           <button type="button" class="action-btn" id="refresh-btn" title="Hent oppdatert status nå">
@@ -46,25 +45,17 @@
     </header>
 
     <main class="main-content">
-      <section class="incidents-section" id="incidents-section" aria-labelledby="incidents-heading" hidden>
-        <div class="section-header">
-          <h2 class="section-title" id="incidents-heading">Aktive avvik og driftsmeldinger</h2>
-          <span class="section-count" id="incidents-count">0</span>
-        </div>
-        <div class="incidents-list" id="incidents-list" role="list"></div>
-      </section>
-
       <section class="services-section" aria-labelledby="services-heading">
         <div class="services-bar">
           <div class="section-header">
-            <h2 class="section-title" id="services-heading">Tjenester</h2>
+            <h2 class="section-title" id="services-heading">Status</h2>
             <span class="section-count" id="services-count">0</span>
           </div>
 
           <div class="controls" id="controls" aria-label="Filtrering av tjenester">
             <div class="segmented" role="group" aria-label="Statusfilter">
               <button type="button" class="seg-btn is-active" data-filter="all" aria-pressed="true">Alle</button>
-              <button type="button" class="seg-btn" data-filter="issues" aria-pressed="false" id="filter-issues-btn">Kun avvik</button>
+              <button type="button" class="seg-btn" data-filter="issues" aria-pressed="false" id="filter-issues-btn">Avvik</button>
             </div>
 
             <div class="category-filters" id="category-filters" role="group" aria-label="Kategorifilter" hidden></div>
@@ -79,7 +70,7 @@
                 type="search"
                 id="search-input"
                 class="search-input"
-                placeholder="Søk i tjenester…"
+                placeholder="Søk…"
                 autocomplete="off"
                 spellcheck="false"
               >
@@ -89,6 +80,14 @@
 
         <div class="services-grid" id="services-grid" role="list"></div>
         <p class="empty-state" id="empty-state" hidden>Ingen tjenester samsvarer med gjeldende filter.</p>
+      </section>
+
+      <section class="incidents-section" id="incidents-section" aria-labelledby="incidents-heading" hidden>
+        <div class="section-header">
+          <h2 class="section-title" id="incidents-heading">Aktive avvik og driftsmeldinger</h2>
+          <span class="section-count" id="incidents-count">0</span>
+        </div>
+        <div class="incidents-list" id="incidents-list" role="list"></div>
       </section>
 
       <section class="quicklinks-section" aria-labelledby="quicklinks-heading">
@@ -123,6 +122,14 @@
 
           <a class="quicklink-item" href="https://status.nav.no/" target="_blank" rel="noopener noreferrer">
             <span class="quicklink-label">NAV – Driftsstatus (innlogging)</span>
+            <svg class="quicklink-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M6.5 3.5H3.75C3.06 3.5 2.5 4.06 2.5 4.75V12.25C2.5 12.94 3.06 13.5 3.75 13.5H11.25C11.94 13.5 12.5 12.94 12.5 12.25V9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M9.5 2.5H13.5V6.5M13.3 2.7L7.5 8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+
+          <a class="quicklink-item" href="https://www.apple.com/support/systemstatus/" target="_blank" rel="noopener noreferrer">
+            <span class="quicklink-label">Apple – School / Business Manager &amp; MDM</span>
             <svg class="quicklink-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M6.5 3.5H3.75C3.06 3.5 2.5 4.06 2.5 4.75V12.25C2.5 12.94 3.06 13.5 3.75 13.5H11.25C11.94 13.5 12.5 12.94 12.5 12.25V9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
               <path d="M9.5 2.5H13.5V6.5M13.3 2.7L7.5 8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
