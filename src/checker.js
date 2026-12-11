@@ -67,6 +67,40 @@ const BETTERSTACK_RESOURCE_STATUS_MAP = {
   maintenance: { status: 'maintenance', statusText: 'Planlagt vedlikehold' },
 };
 
+const INSTATUS_PAGE_STATUS_MAP = {
+  UP: 'ok',
+  HASISSUES: 'degraded',
+  UNDERMAINTENANCE: 'maintenance',
+};
+
+const INSTATUS_IMPACT_MAP = {
+  OPERATIONAL: { status: 'ok', statusText: 'Normal drift' },
+  UNDERMAINTENANCE: { status: 'maintenance', statusText: 'Planlagt vedlikehold' },
+  DEGRADEDPERFORMANCE: { status: 'degraded', statusText: 'Redusert ytelse' },
+  PARTIALOUTAGE: { status: 'degraded', statusText: 'Delvis driftsforstyrrelse' },
+  MINOROUTAGE: { status: 'degraded', statusText: 'Mindre driftsforstyrrelse' },
+  MINOR: { status: 'degraded', statusText: 'Mindre driftsforstyrrelse' },
+  MAJOROUTAGE: { status: 'outage', statusText: 'Alvorlig driftsavbrudd' },
+  MAJOR: { status: 'outage', statusText: 'Alvorlig driftsavbrudd' },
+  CRITICAL: { status: 'outage', statusText: 'Kritisk driftsavbrudd' },
+};
+
+const INSTATUS_STATE_TEXT = {
+  INVESTIGATING: 'Undersøkes',
+  IDENTIFIED: 'Årsak identifisert',
+  MONITORING: 'Overvåkes',
+  INPROGRESS: 'Pågår',
+  IN_PROGRESS: 'Pågår',
+  VERIFYING: 'Verifiseres',
+};
+
+const APPLE_STATUS_TYPE_MAP = {
+  outage: 'outage',
+  issue: 'degraded',
+  performance: 'degraded',
+  maintenance: 'maintenance',
+};
+
 const HEALTHY_FEED_STATUS_PATTERN = /^(available|healthy|normal|operational|resolved|ok|no\s+issues?)$/i;
 const RESOLVED_FEED_PATTERN = /\b(resolved|mitigated|restored|completed|avsluttet|løst|normal drift|normalisert|gjenopprettet|tilbake til normal|fungerer som normalt|feilen er rettet|utbedret)\b/i;
 const MAINTENANCE_FEED_PATTERN = /\b(maintenance|vedlikehold|planlagt arbeid|servicevindu)\b/i;
@@ -112,6 +146,10 @@ export async function checkSource(source, { fetchCache = null } = {}) {
         return await checkStatuspage(source, base, { fetchCache });
       case 'betterstack':
         return await checkBetterstack(source, base, { fetchCache });
+      case 'instatus':
+        return await checkInstatus(source, base, { fetchCache });
+      case 'apple-status':
+        return await checkAppleStatus(source, base, { fetchCache });
       case 'google-incidents':
         return await checkGoogleIncidents(source, base, { fetchCache });
       case 'rss':
@@ -489,6 +527,286 @@ async function checkBetterstack(source, base, { fetchCache }) {
     statusText: STATUS_TEXT[status] || STATUS_TEXT.unknown,
     incidents: activeReports.map(({ mappedStatus, ...rest }) => rest),
     components,
+  };
+}
+
+async function checkInstatus(source, base, { fetchCache }) {
+  const targetUrl = source.apiUrl || source.api || source.url;
+  const keywords = normalizeKeywords(source.includeKeywords);
+
+  const response = await fetchCachedText(targetUrl, {
+    accept: 'application/json',
+    fetchCache,
+  });
+
+  if (!response.ok) {
+    return buildUnknownResult(base, `HTTP ${response.status} fra Instatus-side`);
+  }
+
+  let data;
+  try {
+    data = JSON.parse(response.text);
+  } catch {
+    return buildUnknownResult(base, 'Ugyldig JSON-svar fra Instatus-side');
+  }
+
+  if (!data || typeof data !== 'object' || !data.page) {
+    return buildUnknownResult(base, 'Uventet format fra Instatus-side');
+  }
+
+  const rawIncidents = Array.isArray(data.activeIncidents) ? data.activeIncidents : [];
+  const activeIncidents = rawIncidents
+    .filter((inc) => {
+      if (!inc) return false;
+      const state = String(inc.status || '').toUpperCase();
+      if (state === 'RESOLVED') return false;
+      if (keywords.length > 0) {
+        return matchesKeywords([inc.name, inc.lastUpdate?.message, inc.message], keywords);
+      }
+      return true;
+    })
+    .map((inc) => {
+      const rawState = String(inc.status || '').toUpperCase();
+      const rawImpact = String(inc.impact || '').toUpperCase();
+      const mapped = INSTATUS_IMPACT_MAP[rawImpact] || { status: 'degraded', statusText: 'Redusert drift' };
+      const stateLabel = INSTATUS_STATE_TEXT[rawState] || '';
+      const body = cleanText(inc.lastUpdate?.message || inc.message || '');
+      const updateText = body
+        ? (stateLabel ? `${stateLabel}: ${body}` : body)
+        : (stateLabel || 'Driftsmelding registrert.');
+
+      return {
+        title: cleanText(inc.name || 'Aktiv driftsmelding'),
+        update: truncateText(updateText, 320),
+        updatedAt: inc.lastUpdate?.createdAt || inc.updatedAt || inc.started || null,
+        url: isSafeHttpUrl(inc.url) ? inc.url : base.url,
+        type: 'incident',
+        mappedStatus: mapped.status,
+      };
+    });
+
+  const rawMaintenances = Array.isArray(data.activeMaintenances) ? data.activeMaintenances : [];
+  const activeMaintenances = rawMaintenances
+    .filter((m) => {
+      if (!m) return false;
+      const state = String(m.status || '').toUpperCase();
+      if (state !== 'INPROGRESS' && state !== 'IN_PROGRESS' && state !== 'VERIFYING') {
+        return false;
+      }
+      if (keywords.length > 0) {
+        return matchesKeywords([m.name, m.lastUpdate?.message, m.message], keywords);
+      }
+      return true;
+    })
+    .map((m) => {
+      const rawState = String(m.status || '').toUpperCase();
+      const stateLabel = INSTATUS_STATE_TEXT[rawState] || 'Pågår';
+      const body = cleanText(m.lastUpdate?.message || m.message || '');
+      const updateText = body ? `${stateLabel}: ${body}` : 'Planlagt vedlikehold pågår.';
+
+      return {
+        title: cleanText(m.name || 'Planlagt vedlikehold'),
+        update: truncateText(updateText, 320),
+        updatedAt: m.lastUpdate?.createdAt || m.updatedAt || m.start || null,
+        url: isSafeHttpUrl(m.url) ? m.url : base.url,
+        type: 'maintenance',
+        mappedStatus: 'maintenance',
+      };
+    });
+
+  // Hent påvirkede delkomponenter dersom componentsUrl er oppgitt
+  const components = [];
+  if (source.componentsUrl) {
+    try {
+      const compRes = await fetchCachedText(source.componentsUrl, {
+        accept: 'application/json',
+        fetchCache,
+      });
+      if (compRes.ok) {
+        const compData = JSON.parse(compRes.text);
+        const flatComponents = flattenInstatusComponents(compData?.components || []);
+        for (const comp of flatComponents) {
+          const compStatusRaw = String(comp.status || '').toUpperCase();
+          if (!compStatusRaw || compStatusRaw === 'OPERATIONAL') continue;
+          if (keywords.length > 0 && !matchesKeywords([comp.name, comp.parentName], keywords)) {
+            continue;
+          }
+          const mapped = INSTATUS_IMPACT_MAP[compStatusRaw] || { status: 'degraded', statusText: 'Avvik' };
+          components.push({
+            name: cleanText(comp.name),
+            status: mapped.status,
+            statusText: mapped.statusText,
+          });
+        }
+      }
+    } catch {
+      // Komponentlisten er valgfri tilleggsinfo; behold hovedstatus fra summary.json
+    }
+  }
+
+  const pageStatusRaw = String(data.page.status || '').toUpperCase();
+  let status = keywords.length > 0
+    ? 'ok'
+    : (INSTATUS_PAGE_STATUS_MAP[pageStatusRaw] || 'unknown');
+
+  for (const inc of activeIncidents) {
+    status = pickHigherSeverity(status, inc.mappedStatus);
+  }
+  if (activeMaintenances.length > 0 && status === 'ok') {
+    status = 'maintenance';
+  }
+  for (const comp of components) {
+    status = pickHigherSeverity(status, comp.status);
+  }
+
+  const incidents = [...activeIncidents, ...activeMaintenances].map(
+    ({ mappedStatus, ...rest }) => rest
+  );
+
+  return {
+    ...base,
+    status,
+    statusText: STATUS_TEXT[status] || STATUS_TEXT.unknown,
+    incidents,
+    components,
+  };
+}
+
+function flattenInstatusComponents(list, parentName = '') {
+  const result = [];
+  for (const item of Array.isArray(list) ? list : []) {
+    if (!item) continue;
+    const hasChildren = Array.isArray(item.children) && item.children.length > 0;
+    if (item.isParent && hasChildren) {
+      result.push(...flattenInstatusComponents(item.children, item.name || parentName));
+    } else {
+      result.push({ name: item.name, status: item.status, parentName });
+      if (hasChildren) {
+        result.push(...flattenInstatusComponents(item.children, item.name || parentName));
+      }
+    }
+  }
+  return result;
+}
+
+async function checkAppleStatus(source, base, { fetchCache }) {
+  const targetUrl = source.apiUrl || source.api || source.url;
+  const keywords = normalizeKeywords(source.includeKeywords);
+
+  const response = await fetchCachedText(targetUrl, {
+    accept: 'application/json, text/javascript, */*',
+    fetchCache,
+  });
+
+  if (!response.ok) {
+    return buildUnknownResult(base, `HTTP ${response.status} fra Apple System Status`);
+  }
+
+  let data;
+  try {
+    const stripped = response.text
+      .trim()
+      .replace(/^[a-zA-Z_$][\w$]*\s*\(/, '')
+      .replace(/\)\s*;?\s*$/, '');
+    data = JSON.parse(stripped);
+  } catch {
+    return buildUnknownResult(base, 'Ugyldig JSON/JSONP-svar fra Apple System Status');
+  }
+
+  if (!data || !Array.isArray(data.services)) {
+    return buildUnknownResult(base, 'Uventet format fra Apple System Status');
+  }
+
+  const matchedServices = keywords.length > 0
+    ? data.services.filter((s) => matchesKeywords([s?.serviceName], keywords))
+    : data.services;
+
+  let status = 'ok';
+  const componentMap = new Map();
+  const incidentMap = new Map();
+
+  for (const svc of matchedServices) {
+    const serviceName = cleanText(svc?.serviceName || 'Apple-tjeneste');
+    const events = Array.isArray(svc?.events) ? svc.events : [];
+
+    for (const ev of events) {
+      if (!ev) continue;
+      const evState = String(ev.eventStatus || '').toLowerCase();
+      if (evState === 'resolved' || evState === 'completed') {
+        continue;
+      }
+
+      const rawType = String(ev.statusType || '').toLowerCase();
+      const mappedStatus = APPLE_STATUS_TYPE_MAP[rawType] || 'degraded';
+      const isMaintenance = mappedStatus === 'maintenance';
+
+      status = pickHigherSeverity(status, mappedStatus);
+
+      const prevComp = componentMap.get(serviceName);
+      if (!prevComp || pickHigherSeverity(prevComp.status, mappedStatus) !== prevComp.status) {
+        componentMap.set(serviceName, {
+          name: serviceName,
+          status: mappedStatus,
+          statusText: STATUS_TEXT[mappedStatus] || STATUS_TEXT.degraded,
+        });
+      }
+
+      const key = ev.messageId
+        ? String(ev.messageId)
+        : `${serviceName}:${ev.statusType || ''}:${ev.epochStartDate || ev.startDate || ''}`;
+
+      if (!incidentMap.has(key)) {
+        let updatedAt = null;
+        if (typeof ev.epochStartDate === 'number' && !Number.isNaN(ev.epochStartDate)) {
+          updatedAt = new Date(ev.epochStartDate).toISOString();
+        } else if (ev.datePosted) {
+          const parsed = Date.parse(ev.datePosted);
+          if (!Number.isNaN(parsed)) {
+            updatedAt = new Date(parsed).toISOString();
+          }
+        }
+
+        const msg = cleanText(ev.message || ev.usersAffected || '');
+        const statePrefix = evState === 'upcoming' ? 'Planlagt' : (isMaintenance ? 'Pågår' : '');
+        const updateText = msg
+          ? (statePrefix ? `${statePrefix}: ${msg}` : msg)
+          : (isMaintenance ? 'Planlagt vedlikehold.' : 'Driftsavvik rapportert av Apple.');
+
+        incidentMap.set(key, {
+          services: new Set([serviceName]),
+          statusType: cleanText(ev.statusType || (isMaintenance ? 'Vedlikehold' : 'Driftsavvik')),
+          update: truncateText(updateText, 320),
+          updatedAt,
+          url: isSafeHttpUrl(svc.redirectUrl) ? svc.redirectUrl : base.url,
+          type: isMaintenance ? 'maintenance' : 'incident',
+        });
+      } else {
+        incidentMap.get(key).services.add(serviceName);
+      }
+    }
+  }
+
+  const incidents = Array.from(incidentMap.values()).map((entry) => {
+    const svcList = Array.from(entry.services);
+    const title = svcList.length === 1
+      ? `${svcList[0]} – ${entry.statusType}`
+      : `${svcList.slice(0, 2).join(', ')}${svcList.length > 2 ? ` (+${svcList.length - 2})` : ''} – ${entry.statusType}`;
+
+    return {
+      title,
+      update: entry.update,
+      updatedAt: entry.updatedAt,
+      url: entry.url,
+      type: entry.type,
+    };
+  });
+
+  return {
+    ...base,
+    status,
+    statusText: STATUS_TEXT[status] || STATUS_TEXT.unknown,
+    incidents,
+    components: Array.from(componentMap.values()),
   };
 }
 

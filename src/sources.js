@@ -4,6 +4,8 @@
  * Støttede kildetyper (`type`):
  * - "statuspage":       Atlassian Statuspage API v2 (`.../api/v2/summary.json`)
  * - "betterstack":      Better Stack JSON:API (`.../index.json`)
+ * - "instatus":         Instatus JSON (`.../v3/summary.json`, valgfritt `componentsUrl`)
+ * - "apple-status":     Apple System Status JSON/JSONP (`system_status_en_US.js`)
  * - "rss":              RSS 2.0 eller Atom-feed med driftsmeldinger (siste 24 timer)
  * - "google-incidents": Google Workspace / Google Cloud `incidents.json`
  * - "http":             Enkel HTTP-tilgjengelighetssjekk mot `apiUrl` eller `url`
@@ -11,8 +13,9 @@
  * Valgfrie felter:
  * - `category`:         Brukes til gruppering og kategorifilter når listen har flere kategorier.
  * - `includeKeywords`:  Case-insensitive nøkkelord for å filtrere komponenter og meldinger
- *                       (f.eks. relevante Visma-produkter eller Helseplattformen hos NHN).
+ *                       (f.eks. relevante Visma-produkter, Helseplattformen eller Apple MDM/skole).
  * - `fallbackRssUrl`:   Valgfri RSS/Atom-reserve dersom Statuspage-API-et er utilgjengelig.
+ * - `componentsUrl`:    Valgfri delkomponent-URL (brukes f.eks. av Instatus).
  * - `maxAgeHours`:      Overstyrer aldersgrense (standard 24 timer) for RSS/Atom-feeder.
  */
 
@@ -35,6 +38,31 @@ export const SOURCES = [
     type: 'statuspage',
     apiUrl: 'https://status.fiks.ks.no/api/v2/summary.json',
     url: 'https://status.fiks.ks.no/',
+  },
+  {
+    id: 'skatteetaten',
+    name: 'Skatteetaten / Folkeregisteret',
+    category: 'Kommune & Offentlig',
+    type: 'statuspage',
+    apiUrl: 'https://status.skatteetaten.no/api/v2/summary.json',
+    url: 'https://status.skatteetaten.no/',
+  },
+  {
+    id: 'kartverket',
+    name: 'Kartverket',
+    category: 'Kommune & Offentlig',
+    type: 'instatus',
+    apiUrl: 'https://status.kartverket.no/v3/summary.json',
+    componentsUrl: 'https://status.kartverket.no/v3/components.json',
+    url: 'https://status.kartverket.no/',
+  },
+  {
+    id: 'digipost',
+    name: 'Digipost',
+    category: 'Kommune & Offentlig',
+    type: 'statuspage',
+    apiUrl: 'https://status.digipost.no/api/v2/summary.json',
+    url: 'https://status.digipost.no/',
   },
   {
     id: 'visma',
@@ -63,6 +91,8 @@ export const SOURCES = [
     apiUrl: 'https://status.isy.no/index.json',
     url: 'https://status.isy.no/',
   },
+  // Merk: https://status.nav.no/ krever OAuth2-innlogging (HTTP 401 på / og /rest/*),
+  // så NAV ligger foreløpig som hurtiglenke nederst i PC-visningen.
 
   // =========================================================================
   // Identitet & Helse
@@ -74,14 +104,6 @@ export const SOURCES = [
     type: 'statuspage',
     apiUrl: 'https://status.bankid.com/api/v2/summary.json',
     url: 'https://status.bankid.no/',
-  },
-  {
-    id: 'sikt-feide',
-    name: 'Sikt / Feide',
-    category: 'Identitet & Helse',
-    type: 'rss',
-    apiUrl: 'https://sikt.no/api/rss/driftsmeldinger',
-    url: 'https://www.sikt.no/driftsmeldinger',
   },
   {
     id: 'nhn',
@@ -99,6 +121,47 @@ export const SOURCES = [
     apiUrl: 'https://status.nhn.no/api/v2/summary.json',
     url: 'https://status.nhn.no/',
     includeKeywords: ['Helseplattformen'],
+  },
+
+  // =========================================================================
+  // Skole & Oppvekst
+  // =========================================================================
+  {
+    id: 'sikt-feide',
+    name: 'Sikt / Feide',
+    category: 'Skole & Oppvekst',
+    type: 'rss',
+    apiUrl: 'https://sikt.no/api/rss/driftsmeldinger',
+    url: 'https://www.sikt.no/driftsmeldinger',
+  },
+  {
+    id: 'itslearning',
+    name: 'itslearning',
+    category: 'Skole & Oppvekst',
+    type: 'statuspage',
+    apiUrl: 'https://status.itslearning.com/api/v2/summary.json',
+    url: 'https://status.itslearning.com/',
+  },
+  {
+    id: 'apple-mdm',
+    name: 'Apple (School / Business Manager & MDM)',
+    category: 'Skole & Oppvekst',
+    type: 'apple-status',
+    apiUrl: 'https://www.apple.com/support/systemstatus/data/system_status_en_US.js',
+    url: 'https://www.apple.com/support/systemstatus/',
+    includeKeywords: [
+      'Apple School Manager',
+      'Apple Business',
+      'Device Enrollment',
+      'Volume Purchase Program',
+      'Apps and Books',
+      'MDM',
+      'Schoolwork',
+      'Schooltime',
+      'Managed Apple',
+      'iOS Device Activation',
+      'macOS Software Update',
+    ],
   },
 
   // =========================================================================

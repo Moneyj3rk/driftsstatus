@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T07:42:51.863Z",
+  "updatedAt": "2026-12-11T08:18:29.745Z",
   "sources": [
     {
       "id": "digdir",
@@ -32,6 +32,47 @@
       "category": "Kommune & Offentlig",
       "type": "statuspage",
       "url": "https://status.fiks.ks.no/",
+      "status": "ok",
+      "statusText": "Normal drift",
+      "incidents": [],
+      "components": []
+    },
+    {
+      "id": "skatteetaten",
+      "name": "Skatteetaten / Folkeregisteret",
+      "category": "Kommune & Offentlig",
+      "type": "statuspage",
+      "url": "https://status.skatteetaten.no/",
+      "status": "ok",
+      "statusText": "Normal drift",
+      "incidents": [],
+      "components": []
+    },
+    {
+      "id": "kartverket",
+      "name": "Kartverket",
+      "category": "Kommune & Offentlig",
+      "type": "instatus",
+      "url": "https://status.kartverket.no/",
+      "status": "maintenance",
+      "statusText": "Vedlikehold",
+      "incidents": [
+        {
+          "title": "Ekstraordinært vedlikehold",
+          "update": "Pågår: Maintenance is now in progress.",
+          "updatedAt": "2026-12-11T08:08:04.223Z",
+          "url": "https://status.kartverket.no/cmxipegzn0pk513nwgvhxcxgk",
+          "type": "maintenance"
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "digipost",
+      "name": "Digipost",
+      "category": "Kommune & Offentlig",
+      "type": "statuspage",
+      "url": "https://status.digipost.no/",
       "status": "ok",
       "statusText": "Normal drift",
       "incidents": [],
@@ -71,17 +112,6 @@
       "components": []
     },
     {
-      "id": "sikt-feide",
-      "name": "Sikt / Feide",
-      "category": "Identitet & Helse",
-      "type": "rss",
-      "url": "https://www.sikt.no/driftsmeldinger",
-      "status": "ok",
-      "statusText": "Normal drift",
-      "incidents": [],
-      "components": []
-    },
-    {
       "id": "nhn",
       "name": "Norsk helsenett (NHN)",
       "category": "Identitet & Helse",
@@ -112,6 +142,39 @@
       "category": "Identitet & Helse",
       "type": "statuspage",
       "url": "https://status.nhn.no/",
+      "status": "ok",
+      "statusText": "Normal drift",
+      "incidents": [],
+      "components": []
+    },
+    {
+      "id": "sikt-feide",
+      "name": "Sikt / Feide",
+      "category": "Skole & Oppvekst",
+      "type": "rss",
+      "url": "https://www.sikt.no/driftsmeldinger",
+      "status": "ok",
+      "statusText": "Normal drift",
+      "incidents": [],
+      "components": []
+    },
+    {
+      "id": "itslearning",
+      "name": "itslearning",
+      "category": "Skole & Oppvekst",
+      "type": "statuspage",
+      "url": "https://status.itslearning.com/",
+      "status": "ok",
+      "statusText": "Normal drift",
+      "incidents": [],
+      "components": []
+    },
+    {
+      "id": "apple-mdm",
+      "name": "Apple (School / Business Manager & MDM)",
+      "category": "Skole & Oppvekst",
+      "type": "apple-status",
+      "url": "https://www.apple.com/support/systemstatus/",
       "status": "ok",
       "statusText": "Normal drift",
       "incidents": [],

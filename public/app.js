@@ -530,7 +530,7 @@ function renderServices() {
   let density = 'medium';
   if (filtered.length <= 2) {
     density = 'sparse';
-  } else if (filtered.length >= 21) {
+  } else if (filtered.length >= 17) {
     density = 'compact';
   } else if (filtered.length >= 13) {
     density = 'dense';
